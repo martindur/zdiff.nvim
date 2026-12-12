@@ -44,8 +44,15 @@ local function has_head(root)
   return output ~= nil
 end
 
-local function comparison_target(root, base)
+local function comparison_target(root, base, exact)
   if base and base ~= "" then
+    if exact then
+      local output, err = run(root, { "rev-parse", "--verify", base .. "^{commit}" })
+      if not output then
+        return nil, err
+      end
+      return vim.trim(output)
+    end
     if not has_head(root) then
       return nil, "cannot compare a repository without HEAD to " .. base
     end
@@ -135,9 +142,10 @@ local function parse_statuses(output, stats)
   return files
 end
 
-function M.changes(root, base)
+function M.changes(root, base, exact)
   local files = {}
-  local target, target_err = comparison_target(root, base)
+  exact = exact == true and base ~= nil and base ~= "" or nil
+  local target, target_err = comparison_target(root, base, exact)
   if target_err then
     return nil, target_err
   end
@@ -170,7 +178,7 @@ function M.changes(root, base)
   table.sort(files, function(left, right)
     return left.path < right.path
   end)
-  return { root = root, base = base or "", target = target, files = files }
+  return { root = root, base = base or "", exact = exact, target = target, files = files }
 end
 
 local function untracked_patch(root, path)

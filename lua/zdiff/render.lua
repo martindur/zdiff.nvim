@@ -35,7 +35,10 @@ function M.render(model)
   end
 
   local base = model.base or ""
-  local title = base == "" and "Uncommitted changes" or ("Changes since " .. base)
+  local title = "Uncommitted changes"
+  if base ~= "" then
+    title = (model.exact and "Changes from " or "Changes since ") .. base
+  end
   add(title, "Title")
   add("")
   if #model.files == 0 then

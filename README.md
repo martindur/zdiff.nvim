@@ -38,10 +38,13 @@ No `setup()` call is needed.
 ```vim
 :Zdiff
 :Zdiff main
+:Zdiff! main
 ```
 
 `:Zdiff` shows uncommitted changes. Pass any Git ref to compare from its merge
-base with `HEAD`, including staged, unstaged, and untracked changes.
+base with `HEAD`, including staged, unstaged, and untracked changes. Add `!` to
+compare with the ref itself instead, for example with a snapshot commit that is
+not an ancestor of `HEAD`.
 
 ![File overview showing modified, added, deleted, renamed, and untracked files](doc/images/overview.png)
 

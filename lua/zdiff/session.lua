@@ -20,7 +20,8 @@ function Session.new(change_set, on_delete)
     last_position = nil,
   }, Session)
   local label = self.model.base == "" and "uncommitted" or self.model.base
-  local identity = vim.fn.sha256(self.model.root .. "\0" .. self.model.base):sub(1, 12)
+  local comparison = self.model.base .. (self.model.exact and "\0exact" or "")
+  local identity = vim.fn.sha256(self.model.root .. "\0" .. comparison):sub(1, 12)
   local name = string.format("zdiff://%s/%s", label, identity)
   -- Deleted or unloaded buffers can be reloaded after their session is forgotten.
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
@@ -33,7 +34,8 @@ function Session.new(change_set, on_delete)
   vim.bo[self.buf].buftype = "nofile"
   vim.bo[self.buf].bufhidden = "hide"
   vim.bo[self.buf].swapfile = false
-  vim.b[self.buf].zdiff = { root = self.model.root, base = self.model.base }
+  vim.b[self.buf].zdiff =
+    { root = self.model.root, base = self.model.base, exact = self.model.exact }
 
   vim.api.nvim_buf_create_user_command(self.buf, "ZdiffOpen", function()
     self:open_source()
@@ -154,7 +156,7 @@ function Session:refresh()
     return
   end
   local position = self:cursor_position()
-  local change_set, err = git.changes(self.model.root, self.model.base)
+  local change_set, err = git.changes(self.model.root, self.model.base, self.model.exact)
   if not change_set then
     notify(err or "could not load changes", vim.log.levels.ERROR)
     return

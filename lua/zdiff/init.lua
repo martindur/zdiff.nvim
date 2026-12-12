@@ -24,8 +24,8 @@ function M.setup(_opts)
   )
 end
 
-local function session_key(root, base)
-  return root .. "\0" .. base
+local function session_key(root, base, exact)
+  return root .. "\0" .. base .. (exact and "\0exact" or "")
 end
 
 local function current_session()
@@ -37,8 +37,9 @@ local function current_session()
   end
 end
 
-function M.open(base)
+function M.open(base, opts)
   base = base or ""
+  local exact = base ~= "" and opts ~= nil and opts.exact == true
   local root, root_err = git.root()
   if not root then
     notify(root_err or "not in a Git repository", vim.log.levels.ERROR)
@@ -50,14 +51,14 @@ function M.open(base)
     active:remember_cursor()
   end
 
-  local key = session_key(root, base)
+  local key = session_key(root, base, exact)
   local existing = sessions[key]
   if existing and existing:is_valid() then
     existing:enter()
     return
   end
 
-  local change_set, err = git.changes(root, base)
+  local change_set, err = git.changes(root, base, exact)
   if not change_set then
     notify(err or "could not load changes", vim.log.levels.ERROR)
     return

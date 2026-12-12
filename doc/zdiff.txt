@@ -11,9 +11,10 @@ CONTENTS                                                        *zdiff-contents*
 COMMANDS                                                        *zdiff-commands*
 
                                                         *:Zdiff*
-:Zdiff [ref]            Open the uncommitted change summary, or changes since
-                        the merge base of [ref] and HEAD. Existing comparison
-                        buffers are refreshed and reused.
+:Zdiff[!] [ref]         Open the uncommitted change summary, or changes since
+                        the merge base of [ref] and HEAD. With [!], compare
+                        with [ref] itself instead of the merge base. Existing
+                        comparison buffers are refreshed and reused.
 
 Returning to a comparison with CTRL-O or a buffer switch does not refresh it.
 Use :ZdiffRefresh or reopen it through :Zdiff to reload its contents.
@@ -65,6 +66,7 @@ Each zdiff buffer exposes |b:zdiff| with these fields: >lua
 
     vim.b.zdiff.root -- repository root
     vim.b.zdiff.base -- empty for uncommitted, otherwise the requested ref
+    vim.b.zdiff.exact -- true for a :Zdiff! comparison, otherwise nil
 <
 
 Expanded hunks are syntax highlighted when Neovim can find a Treesitter parser

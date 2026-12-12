@@ -118,4 +118,30 @@ describe("zdiff git", function()
     assert.equals("committed.txt", changes.files[1].path)
     assert.equals("working.txt", changes.files[2].path)
   end)
+
+  it("compares with the ref itself when exact", function()
+    local repo = repository()
+    commit(repo, { ["baseline.txt"] = "old\n" })
+    run_git(repo, { "branch", "-M", "main" })
+    run_git(repo, { "switch", "-qc", "side" })
+    commit(repo, { ["side.txt"] = "side\n" })
+    run_git(repo, { "switch", "-q", "main" })
+    write(repo .. "/baseline.txt", "new\n")
+
+    local since_merge_base = assert(git.changes(repo, "side"))
+    assert.is_nil(since_merge_base.exact)
+    assert.equals(1, #since_merge_base.files)
+    assert.equals("baseline.txt", since_merge_base.files[1].path)
+
+    local exact = assert(git.changes(repo, "side", true))
+    assert.is_true(exact.exact)
+    assert.equals(2, #exact.files)
+    assert.equals("baseline.txt", exact.files[1].path)
+    assert.same({
+      path = "side.txt",
+      status = "D",
+      additions = 0,
+      deletions = 1,
+    }, exact.files[2])
+  end)
 end)

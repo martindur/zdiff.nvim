@@ -209,6 +209,27 @@ describe("zdiff", function()
     assert.is_true(main.model.files[1].expanded)
   end)
 
+  it("keeps an exact comparison apart from the merge-base comparison", function()
+    local repo = fixture()
+    run_git(repo, { "branch", "-M", "main" })
+    vim.cmd("cd " .. vim.fn.fnameescape(repo))
+
+    zdiff.open("main")
+    local since = assert(current_session())
+
+    zdiff.open("main", { exact = true })
+    local exact = assert(current_session())
+    assert.are_not.equals(since.buf, exact.buf)
+    assert.same({ root = repo, base = "main", exact = true }, vim.b.zdiff)
+    assert.equals("Changes from main", vim.api.nvim_buf_get_lines(0, 0, 1, false)[1])
+
+    vim.cmd("ZdiffRefresh")
+    assert.is_true(exact.model.exact)
+
+    zdiff.open("main")
+    assert.equals(since.buf, vim.api.nvim_get_current_buf())
+  end)
+
   for _, command in ipairs({ "bdelete", "bunload" }) do
     it("reopens after " .. command .. " and reloading the orphaned buffer", function()
       local repo = fixture()
